@@ -1,33 +1,48 @@
-﻿@'
-# PII Gateway
+﻿# PII Gateway
 
-An open-source proxy that masks personal data (NRIC/FIN, phone, email)
-before text is sent to an LLM, then restores it in the response.
+An open-source proxy that masks personal data (NRIC/FIN, phone, email) before text is sent to an LLM, then restores it in the response.
 
 ## Problem
 
-Government and enterprise teams want to use LLMs, but prompts often contain
-citizens' personal data. Sending it to an external model risks a data leak
-and a PDPA breach. This project masks the data first and keeps an audit
-trail that never stores the data itself.
+Teams want to use LLMs, but prompts often contain citizens' personal data. Sending it to an external model risks a data leak and a PDPA breach. This gateway masks the data first and keeps an audit trail that never stores the data itself.
 
-## Status
+## Quick start
 
-- [x] NRIC/FIN (with checksum), phone and email detectors
-- [x] Masking and restore
-- [ ] Audit log
-- [x] Gateway API
-- [x] Evaluation report
+With Docker (starts the gateway plus a fake model backend, no API key needed):
 
-## Run tests
+    docker compose up --build
 
+Send a request (PowerShell):
+
+    $body = @{ model = "test"; messages = @(@{ role = "user"; content = "Id S1234567D, call 91234567" }) } | ConvertTo-Json -Depth 5
+    Invoke-RestMethod -Uri http://localhost:8000/v1/chat/completions -Method Post -ContentType "application/json" -Body $body | ConvertTo-Json -Depth 5
+
+The model backend receives `Id [NRIC_1], call [PHONE_1]`. Your response has the real values restored.
+
+Without Docker:
+
+    python -m venv .venv
+    .venv\Scripts\Activate.ps1
+    python -m pip install -r requirements-dev.txt
     python -m pytest
 
-## Known limits
+## Use a real model
 
-- Pattern-based detection misses names and free-text addresses.
-- Postal codes and UEN are not detected yet.
-'@ | Set-Content README.md -Encoding utf8
+Any backend with an OpenAI-compatible `/chat/completions` endpoint works:
+
+    docker build -t pii-gateway .
+    docker run -p 8000:8000 -e BASE_URL=https://api.openai.com/v1 -e API_KEY=YOUR_KEY pii-gateway
+
+Never commit API keys.
+
+## How it works
+
+1. Receive a chat request.
+2. Detect NRIC/FIN (checksum validated), phone numbers and emails.
+3. Replace each with a placeholder such as `[NRIC_1]`.
+4. Forward the masked request to the model backend.
+5. Restore the original values in the response.
+6. Write an audit line with counts only.
 
 ## Guarantees (tested)
 
@@ -63,3 +78,27 @@ Masking overhead: 0.006 ms per request (detection plus masking, excluding networ
 ## How to read this
 
 The main table uses synthetic data generated to match the patterns the detectors look for, so near-perfect scores are expected and do NOT represent real-world accuracy. The hard cases show where v1 falls short.
+
+## Known limits
+
+- Pattern-based detection misses personal names and free-text street addresses.
+- NRIC/FIN written with spaces is not detected.
+- Eight-digit numbers that look like phone numbers are masked even when they are not phone numbers.
+- Postal codes and UEN are not detected yet.
+- Streaming responses are not supported.
+- This is not a substitute for data classification or legal advice on PDPA.
+
+## Roadmap
+
+- [ ] UEN and postal code detection
+- [ ] Spaced NRIC formats
+- [ ] Per-agency policy files
+- [ ] Streaming support
+- [ ] Example integration with a form tool
+
+## Project layout
+
+    src/pii_gateway/   detectors, masker, audit log, API
+    tests/             unit and gateway tests
+    eval/              evaluation script, report and fake backend
+    docs/              threat model (coming)
