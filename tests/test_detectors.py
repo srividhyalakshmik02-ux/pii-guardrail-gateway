@@ -1,4 +1,4 @@
-﻿from pii_gateway.detectors import valid_nric, find_pii
+﻿from pii_gateway.detectors import find_pii, valid_nric
 
 
 def test_valid_nric():

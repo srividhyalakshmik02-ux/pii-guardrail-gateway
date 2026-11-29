@@ -9,7 +9,7 @@ def run_mask(text):
 
 
 def test_masks_nric():
-    masked, mapping = run_mask("My id is S1234567D.")
+    masked, _mapping = run_mask("My id is S1234567D.")
     assert "S1234567D" not in masked
     assert "[NRIC_1]" in masked
 

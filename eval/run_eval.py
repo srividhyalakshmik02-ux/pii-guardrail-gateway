@@ -6,8 +6,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "src"))
 
-from pii_gateway.detectors import find_pii, nric_letter  # noqa: E402
-from pii_gateway.masker import mask  # noqa: E402
+from pii_gateway.detectors import find_pii, nric_letter
+from pii_gateway.masker import mask
 
 random.seed(42)
 TYPES = ["NRIC", "PHONE", "EMAIL"]
@@ -83,8 +83,8 @@ per_request_ms = (time.perf_counter() - started) / (runs * len(cases)) * 1000
 lines = [
     "# Evaluation report",
     "",
-    f"Synthetic test set: {len(cases)} sentences "
-    "(100 with real PII, 50 with invalid NRIC look-alikes, 50 clean).",
+    (f"Synthetic test set: {len(cases)} sentences "
+    "(100 with real PII, 50 with invalid NRIC look-alikes, 50 clean)."),
     "",
     "| Type | Precision | Recall | True pos | False pos | False neg |",
     "|---|---|---|---|---|---|",
@@ -97,8 +97,8 @@ for t in TYPES:
 
 lines += [
     "",
-    f"Masking overhead: {per_request_ms:.3f} ms per request "
-    "(detection plus masking, excluding network).",
+    (f"Masking overhead: {per_request_ms:.3f} ms per request "
+    "(detection plus masking, excluding network)."),
     "",
     "## Hard cases (not part of the score above)",
     "",
@@ -121,9 +121,9 @@ lines += [
     "",
     "## How to read this",
     "",
-    "The main table uses synthetic data generated to match the patterns the "
+    ("The main table uses synthetic data generated to match the patterns the "
     "detectors look for, so near-perfect scores are expected and do NOT "
-    "represent real-world accuracy. The hard cases show where v1 falls short.",
+    "represent real-world accuracy. The hard cases show where v1 falls short."),
 ]
 
 report = "\n".join(lines) + "\n"

@@ -43,9 +43,9 @@ async def chat(body: dict):
                 message["content"] = mask(
                     content, find_pii(content), mapping, counts
                 )
-    except Exception:
+    except Exception as exc:  # noqa: BLE001 - fail closed on any masking error
         log_event(request_id, counts, base, elapsed_ms(), "mask_error")
-        raise HTTPException(500, "Masking failed; request not forwarded")
+        raise HTTPException(500, "Masking failed; request not forwarded") from exc
 
     try:
         async with httpx.AsyncClient(timeout=60) as client:
@@ -56,9 +56,9 @@ async def chat(body: dict):
             )
             response.raise_for_status()
             data = response.json()
-    except (httpx.HTTPError, ValueError):
+    except (httpx.HTTPError, ValueError) as exc:
         log_event(request_id, counts, base, elapsed_ms(), "backend_error")
-        raise HTTPException(502, "Backend request failed")
+        raise HTTPException(502, "Backend request failed") from exc
 
     for choice in data.get("choices", []):
         message = choice.get("message", {})
