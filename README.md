@@ -1,4 +1,4 @@
-@'
+﻿@'
 # PII Gateway
 
 An open-source proxy that masks personal data (NRIC/FIN, phone, email)
@@ -16,7 +16,7 @@ trail that never stores the data itself.
 - [x] NRIC/FIN (with checksum), phone and email detectors
 - [x] Masking and restore
 - [ ] Audit log
-- [ ] Gateway API
+- [x] Gateway API
 - [ ] Evaluation report
 
 ## Run tests
