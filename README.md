@@ -28,3 +28,11 @@ trail that never stores the data itself.
 - Pattern-based detection misses names and free-text addresses.
 - Postal codes and UEN are not detected yet.
 '@ | Set-Content README.md -Encoding utf8
+
+## Guarantees (tested)
+
+- The backend never receives NRIC, phone or email values, only placeholders.
+- Original values are restored in the response.
+- The audit log holds counts only, never personal data.
+- If masking fails, the request is not forwarded (fail closed).
+- Backend failures return 502 and are logged.
